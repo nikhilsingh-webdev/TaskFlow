@@ -54,4 +54,8 @@ public class Task {
 
     @Column(nullable = false)
     private LocalDate workDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    private Company company;
 }

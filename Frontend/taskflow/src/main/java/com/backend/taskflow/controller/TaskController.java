@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestParam;
 
 
 @RestController 
@@ -30,8 +29,8 @@ public class TaskController {
     private TaskService taskService;
 
     @GetMapping("/getTask")
-    public List<TaskResponseDto> getAllTask(){
-        return taskService.getAllTask();
+    public List<TaskResponseDto> getAllTask(Authentication auth){
+        return taskService.getAllTask(auth.getName());
     }
 
     @GetMapping ("/getmytask")
@@ -40,18 +39,18 @@ public class TaskController {
     }
     
     @PostMapping ("/addTask")
-    public TaskResponseDto addtask(@Valid @RequestBody TaskRequestDto dto){
-        return taskService.addTask(dto);
+    public TaskResponseDto addtask(@Valid @RequestBody TaskRequestDto dto, Authentication auth){
+        return taskService.addTask(dto, auth.getName());
     }
 
     @DeleteMapping ("/tasks/{id}")
-    public void deletetask(@PathVariable Long id){
-        taskService.deleteTask(id);
+    public void deletetask(@PathVariable Long id, Authentication auth){
+        taskService.deleteTask(id, auth.getName());
     }
 
     @PutMapping ("/edittask/{id}")
-    public TaskResponseDto updateTask(@PathVariable Long id, @Valid  @RequestBody TaskRequestDto dto){
-        return taskService.updateTask(id, dto);
+    public TaskResponseDto updateTask(@PathVariable Long id, @Valid  @RequestBody TaskRequestDto dto, Authentication auth){
+        return taskService.updateTask(id, dto, auth.getName());
     } 
 
     @PatchMapping ("/tasks/{id}/status")

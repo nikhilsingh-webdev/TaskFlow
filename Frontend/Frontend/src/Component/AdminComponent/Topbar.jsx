@@ -27,7 +27,7 @@ export default function Topbar({ onMenu }) {
           <Avatar name={user.name} size="h-9 w-9" text="text-sm" />
           <div className="hidden text-left sm:block">
             <p className="text-sm font-semibold leading-tight text-slate-800">{user.name}</p>
-            <p className="text-xs text-slate-400">{user.role === "ADMIN" ? "Admin" : "Employee"}</p>
+            <p className="text-xs text-slate-400">{user.role === "OWNER" ? "Owner" : user.role === "ADMIN" ? "Admin" : "Employee"}</p>
           </div>
           <ChevronDown size={16} className="hidden text-slate-400 sm:block" />
         </div>

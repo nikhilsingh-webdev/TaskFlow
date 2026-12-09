@@ -3,6 +3,7 @@ package com.backend.taskflow.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,12 +24,12 @@ public class ProjectController {
     private ProjectService projectService;
 
    @GetMapping ("/getproject")
-   public List<ProjectResponseDto> getAll(){
-      return projectService.getAll();
+   public List<ProjectResponseDto> getAll(Authentication auth){
+      return projectService.getAll(auth.getName());
    }
 
    @PostMapping ("/newproject")
-   public ProjectResponseDto create(@Valid @RequestBody ProjectRequestDto dto) {
-    return projectService.create(dto);
+   public ProjectResponseDto create(@Valid @RequestBody ProjectRequestDto dto, Authentication auth) {
+    return projectService.create(dto, auth.getName());
    }
 }

@@ -46,14 +46,19 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/auth/**", "/error").permitAll()
+                // Sirf website owner
+                .requestMatchers("/api/owner/**").hasRole("OWNER")
+                // Company admin (ADMIN + company)
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/project", "/api/project/**").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.GET, "/getmytask").hasRole("EMPLOYEE")
-                .requestMatchers(HttpMethod.PATCH, "/updateStatus").hasRole("EMPLOYEE")
                 .requestMatchers(HttpMethod.GET, "/getTask").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/addTask").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/updatetask").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/delTask").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/edittask/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/tasks/**").hasRole("ADMIN")
+                // Employee
+                .requestMatchers(HttpMethod.GET, "/getmytask").hasRole("EMPLOYEE")
+                // FIX: "/tasks/**/status" -> "/tasks/*/status" (Spring Boot 4 me ** beech me allowed nahi)
+                .requestMatchers(HttpMethod.PATCH, "/tasks/*/status").hasRole("EMPLOYEE")
                 .anyRequest().authenticated())
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

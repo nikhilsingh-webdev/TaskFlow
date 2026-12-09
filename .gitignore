@@ -3,3 +3,5 @@
 
 # backend secrets
 **/src/main/resources/application.properties
+
+.vscode/

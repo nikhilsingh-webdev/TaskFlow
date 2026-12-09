@@ -5,14 +5,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.backend.taskflow.Entity.Company;
 import com.backend.taskflow.Entity.Role;
 import com.backend.taskflow.Entity.User;
+import com.backend.taskflow.Repository.CompanyRepository;
 import com.backend.taskflow.Repository.userRepository;
 import com.backend.taskflow.config.JwtUtil;
 import com.backend.taskflow.dto.AuthResponseDto;
+import com.backend.taskflow.dto.CompanyRegistrationDto;
+import com.backend.taskflow.dto.EmployeeRegistrationDto;
 import com.backend.taskflow.dto.LoginRequestDto;
 import com.backend.taskflow.dto.MessageResponseDto;
-import com.backend.taskflow.dto.RegisterDto;
 import com.backend.taskflow.dto.ResendOtpRequestDto;
 import com.backend.taskflow.dto.VerifyOtpRequestDto;
 
@@ -23,11 +26,15 @@ import lombok.RequiredArgsConstructor;
 public class AuthService {
 
     private final userRepository userRepo;
+    private final CompanyRepository companyRepo;
+    private final CompanyService companyService;
     private final PasswordEncoder passwordEncoder;
     private final OtpService otpService;
     private final JwtUtil jwtUtil;
 
-    public MessageResponseDto register(RegisterDto req) {
+    // Company registration: company banao aur is user ko us company ka ADMIN banao.
+    // Role kabhi request se nahi lete — yahan backend khud decide karta hai.
+    public MessageResponseDto registerCompany(CompanyRegistrationDto req) {
         String email = req.email().trim().toLowerCase();
 
         User user = userRepo.findByEmail(email).orElse(null);
@@ -38,9 +45,40 @@ public class AuthService {
             user = new User();
             user.setEmail(email);
         }
+
+        Company company = companyService.createCompany(req.companyName());
+
+        user.setName(req.ownerName().trim());
+        user.setPassword(passwordEncoder.encode(req.password()));
+        user.setRole(Role.ADMIN); // company admin
+        user.setCompany(company);
+        user.setEmailVerified(false);
+        userRepo.save(user);
+
+        otpService.sendOtp(email);
+        return new MessageResponseDto("OTP aapke email par bhej diya gaya hai");
+    }
+
+    // Employee registration: companyCode se company dhundo, is user ko us company ka EMPLOYEE banao.
+    public MessageResponseDto registerEmployee(EmployeeRegistrationDto req) {
+        String email = req.email().trim().toLowerCase();
+
+        Company company = companyRepo.findByCompanyCode(req.companyCode().trim().toUpperCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Company code galat hai"));
+
+        User user = userRepo.findByEmail(email).orElse(null);
+        if (user != null && Boolean.TRUE.equals(user.getEmailVerified())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ye email pehle se registered hai");
+        }
+        if (user == null) {
+            user = new User();
+            user.setEmail(email);
+        }
+
         user.setName(req.name().trim());
         user.setPassword(passwordEncoder.encode(req.password()));
-        user.setRole(Role.EMPLOYEE); // role kabhi user se mat lo
+        user.setRole(Role.EMPLOYEE);
+        user.setCompany(company);
         user.setEmailVerified(false);
         userRepo.save(user);
 

@@ -7,9 +7,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.backend.taskflow.dto.AuthResponseDto;
+import com.backend.taskflow.dto.CompanyRegistrationDto;
+import com.backend.taskflow.dto.EmployeeRegistrationDto;
 import com.backend.taskflow.dto.LoginRequestDto;
 import com.backend.taskflow.dto.MessageResponseDto;
-import com.backend.taskflow.dto.RegisterDto;
 import com.backend.taskflow.dto.ResendOtpRequestDto;
 import com.backend.taskflow.dto.VerifyOtpRequestDto;
 import com.backend.taskflow.service.AuthService;
@@ -25,9 +26,14 @@ public class AuthController {
     @Autowired 
     private  AuthService authservice;
 
-    @PostMapping("/register")
-    public MessageResponseDto register(@Valid @RequestBody RegisterDto dto) {
-        return authservice.register(dto);
+    @PostMapping("/register-company")
+    public MessageResponseDto registerCompany(@Valid @RequestBody CompanyRegistrationDto dto) {
+        return authservice.registerCompany(dto);
+    }
+
+    @PostMapping("/register-employee")
+    public MessageResponseDto registerEmployee(@Valid @RequestBody EmployeeRegistrationDto dto) {
+        return authservice.registerEmployee(dto);
     }
 
     @PostMapping("/verifyotp")

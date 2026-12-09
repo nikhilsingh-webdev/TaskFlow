@@ -17,6 +17,9 @@ import EmployeeTasks from "./Pages/Employee/EmployeeTasks";
 import EmployeeProfile from "./Pages/Employee/EmployeeProfile";
 import VerifyOtpPage from "./Pages/VerifyOtpPage";
 
+import OwnerLayout from "./Pages/Owner/OwnerLayout";
+import OwnerCompanies from "./Pages/Owner/OwnerCompanies";
+
 function App() {
   return (
     <BrowserRouter>
@@ -43,6 +46,13 @@ function App() {
             <Route path="/employee" element={<EmployeeLayout />}>
               <Route index element={<EmployeeTasks />} />
               <Route path="profile" element={<EmployeeProfile />} />
+            </Route>
+          </Route>
+
+          {/* Sirf OWNER (website owner) */}
+          <Route element={<ProtectedRoute allowedRoles={["OWNER"]} />}>
+            <Route path="/owner" element={<OwnerLayout />}>
+              <Route index element={<OwnerCompanies />} />
             </Route>
           </Route>
         </Routes>
